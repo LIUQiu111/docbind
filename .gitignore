@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# PyInstaller
+build/DocBind/
+dist/
+*.spec
+*.pkg
+*.toc
+*.manifest.bak
+
+# Local test output
+_test_out/
+_smoke/
+test-output/
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local demo files
+demo/
