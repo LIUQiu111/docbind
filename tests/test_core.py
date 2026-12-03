@@ -68,7 +68,7 @@ class CoreTests(unittest.TestCase):
         output = self.workdir / "合集.pdf"
         result = merge_files(self.pdfs, output, bookmarks=True)
 
-        self.assertEqual(result.output, output)
+        self.assertEqual(result.output.resolve(), output.resolve())
         self.assertEqual(result.kind, "pdf")
         self.assertEqual(result.pages, 6)
         self.assertEqual(result.file_count, 3)
