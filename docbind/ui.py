@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import queue
 import re
 import threading
 import time
@@ -186,10 +187,16 @@ class ConfirmSheet(ctk.CTkToplevel):
 
     def _center(self) -> None:
         parent = self._parent
-        width, height = 470, 210
+        scale = ctk.ScalingTracker.get_window_scaling(self)
+        width = self.winfo_width()
+        height = self.winfo_height()
+        if width <= 1:
+            width = int(470 * scale)
+        if height <= 1:
+            height = int(210 * scale)
         x = parent.winfo_rootx() + (parent.winfo_width() - width) // 2
         y = parent.winfo_rooty() + (parent.winfo_height() - height) // 3
-        self.geometry(f"{width}x{height}+{max(0, x)}+{max(0, y)}")
+        self.geometry(f"+{max(0, x)}+{max(0, y)}")
 
     def _cancel(self) -> None:
         self.grab_release()
@@ -313,11 +320,16 @@ class HelpSheet(ctk.CTkToplevel):
 
         self.geometry("560x540")
         self.update_idletasks()
-        parent_x = parent.winfo_rootx()
-        parent_y = parent.winfo_rooty()
-        self.geometry(
-            f"560x540+{parent_x + (parent.winfo_width() - 560) // 2}+{parent_y + (parent.winfo_height() - 540) // 3}"
-        )
+        scale = ctk.ScalingTracker.get_window_scaling(self)
+        width = self.winfo_width()
+        height = self.winfo_height()
+        if width <= 1:
+            width = int(560 * scale)
+        if height <= 1:
+            height = int(540 * scale)
+        x = parent.winfo_rootx() + (parent.winfo_width() - width) // 2
+        y = parent.winfo_rooty() + (parent.winfo_height() - height) // 3
+        self.geometry(f"+{max(0, x)}+{max(0, y)}")
         self.deiconify()
         self.grab_set()
         self.protocol("WM_DELETE_WINDOW", self._close)
@@ -337,6 +349,7 @@ class DocBindApp(ctk.CTk, DnDWrapper):
         self.merging = False
         self._closing = False
         self.cancel_event = threading.Event()
+        self._ui_queue: queue.Queue = queue.Queue()
         self.output_touched = False
         self._setting_output = False
         self._thumb_cache: dict[tuple, ctk.CTkImage] = {}
@@ -376,15 +389,18 @@ class DocBindApp(ctk.CTk, DnDWrapper):
         self.after(120, self._apply_titlebar_theme)
         if initial_paths:
             self.after(120, lambda: self._add_paths(initial_paths))
+        self.after(50, self._drain_ui_queue)
 
     # ------------------------------------------------------------------ window
 
     def _place_window(self, width: int, height: int) -> None:
+        # Tk reports the physical screen size once the process is DPI-aware,
+        # while CustomTkinter scales the requested window dimensions.
         scale = ctk.ScalingTracker.get_window_scaling(self)
         screen_w = self.winfo_screenwidth()
         screen_h = self.winfo_screenheight()
-        x = int(max(0, (screen_w * scale - width * scale) / 2))
-        y = int(max(0, (screen_h * scale - height * scale) / 3))
+        x = int(max(0, (screen_w - width * scale) / 2))
+        y = int(max(0, (screen_h - height * scale) / 3))
         self.geometry(f"{width}x{height}+{x}+{y}")
 
     def _apply_titlebar_theme(self) -> None:
@@ -1646,10 +1662,27 @@ class DocBindApp(ctk.CTk, DnDWrapper):
     def _post_to_ui(self, callback, *args) -> None:
         if self._closing:
             return
-        try:
-            self.after(0, callback, *args)
-        except tk.TclError:
-            pass
+        self._ui_queue.put((callback, args))
+
+    def _drain_ui_queue(self) -> None:
+        """Run worker results on the Tk thread only."""
+        if self._closing:
+            return
+        while True:
+            try:
+                callback, args = self._ui_queue.get_nowait()
+            except queue.Empty:
+                break
+            try:
+                callback(*args)
+            except Exception:
+                # One bad UI update must not stop later queue processing.
+                pass
+        if not self._closing:
+            try:
+                self.after(50, self._drain_ui_queue)
+            except tk.TclError:
+                pass
 
     def _merge_worker(self, paths, output, options) -> None:
         try:

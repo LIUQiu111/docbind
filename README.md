@@ -10,7 +10,7 @@
 ## 下载
 
 - [最新 Release](https://github.com/LIUQiu111/docbind/releases/latest)
-- 下载 `DocBind-1.0.0-win64.zip`，解压后双击 `DocBind.exe`。
+- 下载 `DocBind-1.0.1-win64.zip`，解压后双击 `DocBind.exe`。
 - 支持 Windows 10 / 11 64 位，无需安装 Python 或 Office。
 - 程序未签名，首次运行若遇到 SmartScreen，请点“更多信息 → 仍要运行”。
 
@@ -56,7 +56,7 @@ python app.py "报告1.pdf" "报告2.pdf"
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-产物在 `dist\DocBind\DocBind.exe`。加 `-Zip` 会额外生成 `dist\DocBind-1.0.0-win64.zip`：
+产物在 `dist\DocBind\DocBind.exe`。加 `-Zip` 会额外生成 `dist\DocBind-1.0.1-win64.zip`：
 
 ```powershell
 .\build.ps1 -Zip

@@ -1,7 +1,7 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 0, 0, 0),
-    prodvers=(1, 0, 0, 0),
+    filevers=(1, 0, 1, 0),
+    prodvers=(1, 0, 1, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -17,12 +17,12 @@ VSVersionInfo(
           [
             StringStruct('CompanyName', 'DocBind'),
             StringStruct('FileDescription', '合页 DocBind 文档装订台'),
-            StringStruct('FileVersion', '1.0.0'),
+            StringStruct('FileVersion', '1.0.1'),
             StringStruct('InternalName', 'DocBind'),
             StringStruct('LegalCopyright', 'Copyright © 2026 DocBind'),
             StringStruct('OriginalFilename', 'DocBind.exe'),
             StringStruct('ProductName', '合页 DocBind'),
-            StringStruct('ProductVersion', '1.0.0'),
+            StringStruct('ProductVersion', '1.0.1'),
           ]
         )
       ]
