@@ -9,6 +9,7 @@
 
 ## 下载
 
+- 官网：[liuqiu111.github.io/docbind-site](https://liuqiu111.github.io/docbind-site/)
 - [最新 Release](https://github.com/LIUQiu111/docbind/releases/latest)
 - 下载 `DocBind-1.0.1-win64.zip`，解压后双击 `DocBind.exe`。
 - 支持 Windows 10 / 11 64 位，无需安装 Python 或 Office。
